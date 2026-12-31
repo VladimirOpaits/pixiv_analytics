@@ -15,7 +15,7 @@
 | 3 | Instalar ComfyUI y Animagine XL 4.0 con `GUIA_DIBUJO.md` y dibujar la página de prueba | Vova | Pendiente |
 | 4 | Un guion real de una novela, de una página | Vova | Pendiente |
 | 5 | Flujo de ComfyUI que mantenga iguales a los personajes entre viñetas, para `--flujo` | Codex | Pendiente de la 3 |
-| 6 | Control de calidad: pasar WD14 a cada viñeta y avisar si faltan tags del prompt | Codex | En curso |
+| 6 | Control de calidad: pasar WD14 a cada viñeta y avisar si faltan tags del prompt | Codex | Implementada con pruebas simuladas. Pendiente de revisión y validación real |
 | 7 | Ajustar tamaños, tramas y colocación de bocadillos con páginas reales | Claude | Pendiente de la 3 y la 4 |
 
 La 6 va en un archivo nuevo (`calidad.py`) para no chocar con `manga.py`.

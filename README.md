@@ -35,3 +35,22 @@ Con `--flujo` puedes usar tu propio flujo de ComfyUI (exportado en formato API).
 ## Pruebas
 
 `pip install pytest && python -m pytest`
+
+## Control de calidad opcional
+
+Después de dibujar las viñetas con un generador real, ejecuta desde la raíz del proyecto
+
+    python -m pip install -r requirements-calidad.txt
+    python calidad.py --indice salida/indice.json --umbral 0.35
+
+La primera ejecución descarga los pesos ONNX y el vocabulario de
+SmilingWolf/wd-swinv2-tagger-v3, el modelo predeterminado de wd14_tagger.py.
+Puedes elegir otro modelo WD14 compatible con --modelo. El análisis se ejecuta en CPU
+y evalúa etiquetas generales y de personajes con el mismo umbral inclusivo.
+Muestra las ausencias y sugiere revisar para redibujo si falta más del 30 % de
+las etiquetas únicas evaluables. Excluye del cálculo los tags desconocidos y
+los indicadores de calidad definidos en calidad.py. Revisa las sugerencias antes
+de cambiar semillas. No modifica el guion ni las imágenes.
+
+El código de salida es 0 al completar la revisión, 1 si alguna entrada falla
+y 2 si el índice o el modelo no se pueden cargar.
