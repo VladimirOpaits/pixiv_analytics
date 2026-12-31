@@ -1,11 +1,6 @@
 """Fetch top-N unique R-18 mangas from Pixiv (metadata + page images) with resumable checkpointing.
 
-Supports multi-page & multi-week historical ranking traversal via Web cookie (PHPSESSID)
-or App API (PIXIV_REFRESH_TOKEN).
-
-Auth (set ONE of these in environment or .env):
-  - PIXIV_PHPSESSID=...       (Web AJAX API via browser cookie)
-  - PIXIV_REFRESH_TOKEN=...   (App API via pixivpy3)
+Uses PIXIV_PHPSESSID from the environment or .env.
 """
 
 from __future__ import annotations
@@ -171,7 +166,6 @@ def fetch_via_web_cookie(
             page_urls = [
                 (p["urls"].get("regular") or p["urls"].get("small") or p["urls"].get("original"))
                 for p in pages_body
-                if (p["urls"].get("regular") or p["urls"].get("small") or p["urls"].get("original"))
             ]
 
             raw_tags = (body.get("tags") or {}).get("tags") or []
@@ -180,6 +174,8 @@ def fetch_via_web_cookie(
 
             saved_paths: list[str] = []
             for idx, p_url in enumerate(page_urls[:max_pages_per_manga]):
+                if not p_url:
+                    continue  # Preserve original page indices across gaps.
                 ext = Path(p_url.split("?")[0]).suffix or ".jpg"
                 dest = out_dir / "images" / str(illust_id) / f"p{idx:03d}{ext}"
                 if download_image(session, p_url, dest):

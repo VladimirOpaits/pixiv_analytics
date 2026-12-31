@@ -1,0 +1,8 @@
+-r requirements.txt
+requests
+numpy
+pandas
+pyarrow
+torch
+timm
+huggingface_hub

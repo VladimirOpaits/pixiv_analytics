@@ -10,12 +10,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from wd14_tagger import WD14Tagger
+from rag import page_unit, references
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze downloaded R-18 mangas with WD14 Tagger v3.")
-    parser.add_argument("--data-dir", type=Path, default=Path("data/top20_r18_manga"))
+    parser.add_argument("--data-dir", type=Path, default=Path("data/r18_manga"))
     parser.add_argument("--general-threshold", type=float, default=0.35)
     args = parser.parse_args()
 
@@ -26,6 +26,7 @@ def main() -> None:
     mangas = json.loads(meta_path.read_text(encoding="utf-8"))
     print(f"Loaded {len(mangas)} mangas from {meta_path}")
 
+    from wd14_tagger import WD14Tagger
     tagger = WD14Tagger()
     print(f"WD14 loaded on {tagger.device}")
 
@@ -35,27 +36,21 @@ def main() -> None:
 
     for m in mangas:
         local_pages = m.get("local_pages") or []
-        total_downloaded = len(local_pages)
         views = max(int(m.get("views", 0)), 1)
         bm = int(m.get("bookmarks", 0))
         bm_rate = bm / views
 
-        for idx, p_str in enumerate(local_pages):
+        for p_str in local_pages:
             p = Path(p_str)
             if not p.exists():
                 continue
             res = tagger.predict(p, general_threshold=args.general_threshold)
-            norm_pos = idx / max(total_downloaded - 1, 1)
 
             rows.append(
                 {
                     "rank": m["rank"],
-                    "manga_id": m["manga_id"],
-                    "author_id": m["author_id"],
+                    **page_unit(m, p),
                     "title": m["title"],
-                    "page_count": m["page_count"],
-                    "page_idx": idx,
-                    "norm_pos": round(norm_pos, 3),
                     "views": views,
                     "bookmarks": bm,
                     "bookmark_rate": round(bm_rate, 4),
@@ -74,7 +69,11 @@ def main() -> None:
             embeddings.append(res.embedding)
             all_probs_list.append(res.all_probs)
 
+    if not rows:
+        raise SystemExit("No hay páginas locales disponibles")
     df = pd.DataFrame(rows)
+    if df.duplicated(["manga_id", "page_idx"]).any():
+        raise SystemExit("Índice de páginas duplicado")
     emb_mat = np.vstack(embeddings).astype(np.float32)
     probs_mat = np.vstack(all_probs_list).astype(np.float32)
 
@@ -94,9 +93,10 @@ def main() -> None:
     )
 
     print("\n================ 2. PACING BY STORY POSITION (norm_pos) ================")
-    df["phase"] = pd.cut(df["norm_pos"], bins=[-0.01, 0.33, 0.67, 1.01], labels=["start (0-33%)", "mid (33-67%)", "end (67-100%)"])
+    story = df.loc[~df["is_cover"]].copy()
+    story["phase"] = pd.cut(story["norm_pos"].astype(float), bins=[-0.01, 0.33, 0.67, 1.01], labels=["start (0-33%)", "mid (33-67%)", "end (67-100%)"])
     print(
-        df.groupby("phase", observed=False)[
+        story.groupby("phase", observed=False)[
             ["rating_general", "rating_sensitive", "rating_questionable", "rating_explicit", "n_general_tags"]
         ]
         .mean()
@@ -104,9 +104,9 @@ def main() -> None:
     )
 
     print("\n================ 3. TOP-25 WD14 VISUAL TAGS ACROSS PAGES ================")
-    wd_counter = Counter(t for tags in df["top_wd14_tags"] for t in tags)
+    wd_counter = Counter(t for tags in story["top_wd14_tags"] for t in tags)
     for tag, cnt in wd_counter.most_common(25):
-        print(f"  {tag:<32} {cnt:4d} pages ({cnt/len(df)*100:4.1f}%)")
+        print(f"  {tag:<32} {cnt:4d} pages ({cnt/len(story)*100:4.1f}%)")
 
     print("\n================ 4. TOP-20 PIXIV TAGS ACROSS MANGAS ================")
     px_counter = Counter(t for tags in manga_df["pixiv_tags"] for t in tags)
@@ -114,31 +114,22 @@ def main() -> None:
         print(f"  {tag:<32} {cnt:4d} mangas")
 
     print("\n================ 5. CROSS-MANGA kNN SANITY CHECK ================")
-    # Cosine similarity matrix (embeddings are already L2-normalized)
-    sim = emb_mat @ emb_mat.T
-    manga_ids = df["manga_id"].to_numpy()
-    same_manga_mask = manga_ids[:, None] == manga_ids[None, :]
-    sim_cross = np.where(same_manga_mask, -1.0, sim)
-
-    top1_cross = sim_cross.max(axis=1)
-    print(
-        f"Cross-manga Top-1 cosine sim: "
-        f"min={top1_cross.min():.3f}, median={np.median(top1_cross):.3f}, "
-        f"p90={np.percentile(top1_cross, 90):.3f}, max={top1_cross.max():.3f}"
-    )
-
-    # Show 5 sample cross-manga matches
-    sample_indices = np.linspace(0, len(df) - 1, min(5, len(df)), dtype=int)
-    for i in sample_indices:
-        j = int(np.argmax(sim_cross[i]))
-        src = df.iloc[i]
-        dst = df.iloc[j]
-        overlap = sorted(set(src["top_wd14_tags"]) & set(dst["top_wd14_tags"]))[:8]
-        print(
-            f"\n  Query: manga={src['manga_id']} p{src['page_idx']} (pos={src['norm_pos']}, expl={src['rating_explicit']:.2f})"
-            f"\n  Match: manga={dst['manga_id']} p{dst['page_idx']} (pos={dst['norm_pos']}, expl={dst['rating_explicit']:.2f}) | sim={sim_cross[i, j]:.3f}"
-            f"\n  Shared WD14 tags: {', '.join(overlap)}"
-        )
+    for width in (1, 2, 3):
+        matches = []
+        queries = 0
+        for query, neighbors in references(rows, emb_mat, width, k=5):
+            queries += 1
+            for donor, score in neighbors:
+                matches.append({"query_rows": query, "donor_rows": donor, "similarity": score})
+        output = args.data_dir / f"references_w{width}.json"
+        output.write_text(json.dumps(matches), encoding="utf-8")
+        # MMR conserva el mejor resultado en primera posición.
+        best = {}
+        for match in matches:
+            best.setdefault(match["query_rows"], match["similarity"])
+        print(f"W={width}: {len(best)}/{queries} queries with candidates")
+        if best:
+            print("Top-1 median, p90:", np.percentile(list(best.values()), [50, 90]))
 
     print(f"\nSaved features & embeddings to {args.data_dir}/")
 
