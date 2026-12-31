@@ -1,10 +1,19 @@
-# Plan: de novela a manga publicado
+# Pixiv Analytics y Manga RAG
 
-1. **Vova** analiza qué funciona en Pixiv y saca los prompts de las novelas con WD14 Tagger y RAG.
-2. Entrega un guion `.json` por capítulo, con el formato de `ejemplos/capitulo.json`.
-3. `manga.py` dibuja las viñetas y monta las páginas, en el ordenador de Vova (`GUIA_DIBUJO.md`).
-4. `publicar.py` prepara el paquete del capítulo.
-5. **Aslam** revisa y publica.
+[PIXIV_RAG_PLAN.md](PIXIV_RAG_PLAN.md) es la especificación técnica de Vova.
+Este archivo mantiene responsables, dependencias y estado de entrega.
+Las propuestas anteriores de PARA_CODEX.md son históricas cuando difieren del plan.
+
+1. Vova prepara el corpus y analiza las páginas con WD14 v3 (SwinV2).
+2. Las colecciones previstas son `scenarios`, `dialogues` y `visual_beats`.
+   Las referencias visuales por página son el primer prototipo. Las novelas
+   y las viñetas con OCR son fuentes adicionales previstas.
+3. Story Bible fija personajes y estilo. Beat Sheet organiza las páginas.
+   Panel Director define encuadres, acciones, cortes y diálogos originales.
+   Por ahora Vova prepara esos datos en JSON. El compilador determinista
+   produce el guion para `manga.py` y mantiene el estado de escena entre cortes.
+4. Vova renderiza con ComfyUI (GUIA_DIBUJO.md). Tras revisar las viñetas,
+   `publicar.py` prepara el paquete y Aslam revisa y publica.
 
 ## Reparto
 
@@ -13,12 +22,16 @@
 | 1 | De prompts a páginas con bocadillos | Claude | Hecha; falta probar con un generador real |
 | 2 | Paquete para publicar | Claude | Hecha |
 | 3 | Instalar ComfyUI y Animagine XL 4.0 con `GUIA_DIBUJO.md` y dibujar la página de prueba | Vova | Pendiente |
-| 4 | Un guion real de una novela, de una página | Vova | Pendiente |
+| 4 | Una página real con Story Bible y Beat Sheet | Vova | Pendiente |
 | 5 | Flujo de ComfyUI que mantenga iguales a los personajes entre viñetas, para `--flujo` | Codex | Pendiente de la 3 |
 | 6 | Control de calidad: pasar WD14 a cada viñeta y avisar si faltan tags del prompt | Codex | En curso |
 | 7 | Ajustar tamaños, tramas y colocación de bocadillos con páginas reales | Claude | Pendiente de la 3 y la 4 |
+| 8 | PageUnit, búsqueda por ventanas y compilador con estado de escena | Codex | Prototipo probado con datos simulados |
+| 9 | Corpus de más de 100 obras, taxonomía estática y dinámica y validación del piloto | Vova | Pendiente |
+| 10 | Segmentación de viñetas, OCR y vinculación de diálogos | Por asignar | Pendiente |
+| 11 | Colecciones narrativas y de diálogos, búsqueda de transiciones con beam search y crítica de secuencias | Por asignar | Pendiente |
 
-La 6 va en un archivo nuevo (`calidad.py`) para no chocar con `manga.py`.
+La tarea 6 se desarrolla por separado en el PR #2. La 8 funciona sin ese PR.
 
 ## Reglas de las plataformas (consultadas el 31-12-2026)
 
@@ -27,8 +40,9 @@ La 6 va en un archivo nuevo (`calidad.py`) para no chocar con `manga.py`.
   la edad o las etiquetas es conducta prohibida. [1][2]
 - Prohíbe realizar mecánicamente muchas acciones en poco tiempo, cargar en exceso los servidores y
   publicar repetidamente obras parecidas a las de un tercero concreto. [3]
-- Sus normas para desarrolladores prohíben usar rastreadores para recopilar obras. Esto afecta al
-  análisis de Vova: hay que hacerlo con las estadísticas propias o a mano. [3]
+- Antes de usar el recolector de Vova, verifica los permisos sobre las obras y el método de
+  acceso permitido por la plataforma [3]. Una sesión iniciada por sí sola no acredita esos permisos.
+  Se puede ejecutar el análisis sobre un corpus local autorizado.
 - No encontramos una API oficial para subir obras; las librerías que existen no son oficiales. Por
   eso el último clic lo da una persona.
 

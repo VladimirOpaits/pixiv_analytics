@@ -1,0 +1,20 @@
+{
+  "story_bible": {
+    "estilo": "manga, monochrome, greyscale",
+    "personajes": {"Nao": "1girl, adult, short_hair, black_hair, long_coat"},
+    "publicacion": {"titulo": "Último tren", "descripcion": "Nao llega al andén justo a tiempo.", "edad": "todos", "etiquetas": ["漫画"]}
+  },
+  "beat_sheet": [
+    {
+      "filas": [1, 2, 1],
+      "vinetas": [
+        {"scene_state": "train_station, night, rain", "dynamic_tags": "no_humans, wide_shot"},
+        {"personajes": ["Nao"], "dynamic_tags": "running, from_side"},
+        {"personajes": ["Nao"], "dynamic_tags": "looking_up, surprised, close-up",
+         "textos": [{"tipo": "pensamiento", "texto": "¡Todavía está aquí!"}]},
+        {"scene_cut": true, "scene_state": "train_interior, night, soft_lighting",
+         "personajes": ["Nao"], "dynamic_tags": "sitting, smile"}
+      ]
+    }
+  ]
+}
