@@ -1,0 +1,45 @@
+{
+  "estilo": "masterpiece, best_quality, manga, monochrome, greyscale, screentone",
+  "negativo": "lowres, bad_anatomy, bad_hands, text, speech_bubble, watermark, signature",
+  "semilla": 1000,
+  "lectura": "derecha-a-izquierda",
+  "publicacion": {
+    "titulo": "Lluvia en Tokio, capítulo 1",
+    "descripcion": "Akira creía haberlo perdido todo. Hasta esta noche.",
+    "etiquetas": ["オリジナル", "漫画", "AI生成"],
+    "edad": "todos"
+  },
+  "personajes": {
+    "Akira": "1boy, short_hair, black_hair, scar_on_cheek, long_coat",
+    "Yui": "1girl, long_hair, white_hair, red_eyes, school_uniform"
+  },
+  "paginas": [
+    {
+      "filas": [1, 2, 1],
+      "vinetas": [
+        {
+          "prompt": "no_humans, city, night, rain, neon_lights, from_above, wide_shot",
+          "textos": [{"texto": "Tokio, tres años después.", "tipo": "narracion", "posicion": "arriba-izquierda"}]
+        },
+        {
+          "personajes": ["Akira"],
+          "prompt": "solo, walking, alley, rain, holding_umbrella, serious, upper_body",
+          "textos": [{"texto": "Alguien me está siguiendo...", "tipo": "pensamiento", "posicion": "arriba-derecha"}]
+        },
+        {
+          "personajes": ["Yui"],
+          "prompt": "solo, standing, wet_hair, looking_at_viewer, smile, close-up",
+          "textos": [{"texto": "¡Cuánto tiempo, Akira!", "posicion": "arriba-izquierda"}]
+        },
+        {
+          "personajes": ["Akira", "Yui"],
+          "prompt": "face-to-face, rain, street_lamp, dramatic_lighting, full_body",
+          "textos": [
+            {"texto": "Creí que habías muerto.", "posicion": "arriba-derecha"},
+            {"texto": "Yo también lo creí.", "posicion": "abajo-izquierda"}
+          ]
+        }
+      ]
+    }
+  ]
+}
