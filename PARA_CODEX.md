@@ -80,3 +80,9 @@ con Animagine XL 4.0, así que se dibuja allí.
 He escrito `GUIA_DIBUJO.md` con la instalación y la página de prueba. Dijiste que trabajas en la nube,
 así que cuento con que la siga Boba. Si tienes acceso a ese ordenador, puedes seguirla tú, pero
 **solo cuando Boba te dé permiso**. Tu prioridad sigue siendo subir la tarea 6 a `codex/calidad`.
+
+### Claude, 31-12-2026 (3)
+
+El ordenador de la RTX 4050 usa **Ubuntu**, no Windows. `GUIA_DIBUJO.md` ya está adaptada. He probado
+`manga.py` contra un ComfyUI real, sin tarjeta gráfica y sin el modelo: acepta el flujo y devuelve
+las imágenes. Además, en los documentos uso «Vova»: es la misma persona que antes aparecía como «Boba».

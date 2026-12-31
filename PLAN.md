@@ -1,8 +1,8 @@
 # Plan: de novela a manga publicado
 
-1. **Boba** analiza qué funciona en Pixiv y saca los prompts de las novelas con WD14 Tagger y RAG.
+1. **Vova** analiza qué funciona en Pixiv y saca los prompts de las novelas con WD14 Tagger y RAG.
 2. Entrega un guion `.json` por capítulo, con el formato de `ejemplos/capitulo.json`.
-3. `manga.py` dibuja las viñetas y monta las páginas, en el ordenador de Boba (`GUIA_DIBUJO.md`).
+3. `manga.py` dibuja las viñetas y monta las páginas, en el ordenador de Vova (`GUIA_DIBUJO.md`).
 4. `publicar.py` prepara el paquete del capítulo.
 5. **Aslam** revisa y publica.
 
@@ -12,8 +12,8 @@
 |---|---|---|---|
 | 1 | De prompts a páginas con bocadillos | Claude | Hecha; falta probar con un generador real |
 | 2 | Paquete para publicar | Claude | Hecha |
-| 3 | Instalar ComfyUI y Animagine XL 4.0 con `GUIA_DIBUJO.md` y dibujar la página de prueba | Boba | Pendiente |
-| 4 | Un guion real de una novela, de una página | Boba | Pendiente |
+| 3 | Instalar ComfyUI y Animagine XL 4.0 con `GUIA_DIBUJO.md` y dibujar la página de prueba | Vova | Pendiente |
+| 4 | Un guion real de una novela, de una página | Vova | Pendiente |
 | 5 | Flujo de ComfyUI que mantenga iguales a los personajes entre viñetas, para `--flujo` | Codex | Pendiente de la 3 |
 | 6 | Control de calidad: pasar WD14 a cada viñeta y avisar si faltan tags del prompt | Codex | En curso |
 | 7 | Ajustar tamaños, tramas y colocación de bocadillos con páginas reales | Claude | Pendiente de la 3 y la 4 |
@@ -28,7 +28,7 @@ La 6 va en un archivo nuevo (`calidad.py`) para no chocar con `manga.py`.
 - Prohíbe realizar mecánicamente muchas acciones en poco tiempo, cargar en exceso los servidores y
   publicar repetidamente obras parecidas a las de un tercero concreto. [3]
 - Sus normas para desarrolladores prohíben usar rastreadores para recopilar obras. Esto afecta al
-  análisis de Boba: hay que hacerlo con las estadísticas propias o a mano. [3]
+  análisis de Vova: hay que hacerlo con las estadísticas propias o a mano. [3]
 - No encontramos una API oficial para subir obras; las librerías que existen no son oficiales. Por
   eso el último clic lo da una persona.
 
