@@ -86,7 +86,9 @@ PDF, un CBZ y una ficha con título, etiquetas y lista de comprobación. No sube
 Con `--flujo` puedes usar tu propio flujo de ComfyUI (exportado en formato API). Pon en él
 `%prompt%`, `%negativo%`, `%ancho%`, `%alto%` y `%semilla%` donde corresponda.
 
+Para incluir el análisis simulado en la suite, instala primero
+`python -m pip install numpy pandas pyarrow`. Sin ellas se omiten los casos correspondientes.
+
 ## Pruebas
 
-`python -m pip install pytest numpy pandas pyarrow` y después `python -m pytest`.
-Las pruebas de análisis simulan WD14 y omiten casos si faltan las bibliotecas de datos.
+`pip install pytest && python -m pytest`

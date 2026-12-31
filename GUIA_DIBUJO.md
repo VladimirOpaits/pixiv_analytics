@@ -84,7 +84,7 @@ lo pasa a Claude. No lo subas aquí: el repositorio es público.
 ## 7. Dibujar una página de vuestra novela
 
 Prepara tu versión de `ejemplos/beat_sheet.json` en `~/manga/plan.json`. Ejecuta
-`python compilar.py ~/manga/plan.json --salida ~/manga/pagina1.json` y repite el segundo comando del paso 5 con `~/manga/pagina1.json`. Al estar fuera del proyecto, no se
+`../ComfyUI/venv/bin/python compilar.py ~/manga/plan.json --salida ~/manga/pagina1.json` y repite el segundo comando del paso 5 con `~/manga/pagina1.json`. Al estar fuera del proyecto, no se
 sube por error.
 
 ## Si algo falla
